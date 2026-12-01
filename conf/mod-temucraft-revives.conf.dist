@@ -9,7 +9,7 @@
 #        Default:     1
 #
 #    Temucraft.Revives.Revive (.CastSeconds, .Health, .Mana)
-#        Description: Every class learns Resurrection (145728): out of combat, a slow cast, health and mana in %.
+#        Description: Every class learns Helping Hand (Resurrection 145728): out of combat, a slow cast, health and mana in %.
 #        Default:     1 (60 sec cast, 20% health, 10% mana)
 #
 #    Temucraft.Revives.FirstAid (.MinSkill, .CastSeconds, .Steps)
@@ -23,12 +23,12 @@
 #        Default:     1 (10 sec, 20% health, 10% mana, 30 yards)
 #
 #    Temucraft.Revives.Combat (.Health, .Mana, .CooldownSeconds)
-#        Description: Tank and healer specs learn a combat revive (Revive, 51918, 2 sec cast, 40 yards).
+#        Description: Tank and healer specs learn Battle Helping Hand (Revive 51918, 2 sec cast, 40 yards).
 #        Default:     1 (30% health, 20% mana, 10 min cooldown)
 #
 #    Temucraft.Revives.Soulstone (.Health, .Mana, .CooldownSeconds, .ManaCost)
-#        Description: Warlocks learn a soulstone revive (Revive, 24341, instant, 40 yards) costing ManaCost % of their
-#                     maximum mana. In combat it uses a battle res charge.
+#        Description: Warlocks learn Battle Helping Hand, Soulstone (Revive 24341, instant, 40 yards), costing ManaCost %
+#                     of their maximum mana. In combat it uses a battle res charge. Dungeons and raids only (InstancesOnly).
 #        Default:     1 (30% health, 20% mana, 30 sec cooldown, 40% mana)
 #
 #    Temucraft.Revives.TankSpecs / HealerSpecs
@@ -99,3 +99,18 @@ Temucraft.Revives.FirstAid.Mana = 5
 #        Default:     40
 
 Temucraft.Revives.Combat.Range = 40
+
+#
+#    Temucraft.Revives.Soulstone.InstancesOnly
+#        Description: The warlock's Battle Helping Hand (24341) works only in dungeons and raids (not in the open world,
+#                     battlegrounds or arenas). The player gets a message when it is refused.
+#        Default:     1
+
+Temucraft.Revives.Soulstone.InstancesOnly = 1
+
+#
+#    Temucraft.Revives.Combat.InstancesOnly
+#        Description: The same for the tank and healer Battle Helping Hand (51918).
+#        Default:     0
+
+Temucraft.Revives.Combat.InstancesOnly = 0

@@ -44,16 +44,16 @@ using namespace Acore::ChatCommands;
 namespace
 {
     constexpr char const* MODULE = "mod-temucraft-revives";
-    constexpr uint32 SPELL_REVIVE = 145728;       // Resurrection (generic, out of combat)
+    constexpr uint32 SPELL_REVIVE = 145728;       // Helping Hand (stock name Resurrection; every class, out of combat)
     constexpr uint32 SPELL_FIRST_AID = 115178;    // Resuscitate
     constexpr uint32 SPELL_MASS = 25841;          // Prayer of Elune: area resurrection
-    constexpr uint32 SPELL_COMBAT = 51918;        // Revive (2 sec, usable in combat)
-    constexpr uint32 SPELL_SOULSTONE = 24341;     // Revive (instant; warlocks' soulstone revive)
+    constexpr uint32 SPELL_COMBAT = 51918;        // Battle Helping Hand (stock Revive; tanks and healers, 2 sec, in combat)
+    constexpr uint32 SPELL_SOULSTONE = 24341;     // Battle Helping Hand, Soulstone (stock Revive; warlocks, instant)
     constexpr uint32 SKILL_FIRST_AID_ID = 129;
 
     enum Text : uint32
     {
-        T_NO_CHARGES = 1, T_USED, T_STATUS, T_NO_POOL, T_COMBAT
+        T_NO_CHARGES = 1, T_USED, T_STATUS, T_NO_POOL, T_COMBAT, T_INSTANCES_ONLY
     };
     char const* Say(Player* p, uint32 id, char const* fallback) { return TemucraftModuleText(MODULE, p, id, fallback); }
 
@@ -68,6 +68,7 @@ namespace
         bool mass = true; uint32 massCast = 10; float massHealth = 20, massMana = 10; uint32 massRadius = 30;
         bool combat = true; float combatHealth = 30, combatMana = 20; uint32 combatCooldown = 600;
         bool soulstone = true; float soulstoneHealth = 30, soulstoneMana = 20; uint32 soulstoneCooldown = 30; float soulstoneCost = 40;
+        bool soulstoneInstancesOnly = true, combatInstancesOnly = false;   // battle revives only in dungeons and raids
         float firstAidLowHealth = 10, firstAidLowMana = 5; float combatRange = 40.0f;
         std::unordered_set<uint32> tankSpecs, healerSpecs;   // class * 10 + talent tab page
         bool pool = true;
@@ -146,6 +147,8 @@ namespace
         settings.soulstoneHealth = f("Soulstone.Health", 30); settings.soulstoneMana = f("Soulstone.Mana", 20);
         settings.soulstoneCooldown = u("Soulstone.CooldownSeconds", 30);
         settings.soulstoneCost = f("Soulstone.ManaCost", 40);
+        settings.soulstoneInstancesOnly = b("Soulstone.InstancesOnly", true);
+        settings.combatInstancesOnly = b("Combat.InstancesOnly", false);
         settings.tankSpecs = ParseSpecs(sConfigMgr->GetOption<std::string>("Temucraft.Revives.TankSpecs", "1:2 2:1 11:1 6:0 6:1 6:2 9:1 7:1 3:2 4:1"));
         settings.healerSpecs = ParseSpecs(sConfigMgr->GetOption<std::string>("Temucraft.Revives.HealerSpecs", "5:0 5:1 2:0 7:2 11:2"));
         settings.pool = b("BattleRes", true);
@@ -377,6 +380,14 @@ class spell_temucraft_revive : public SpellScript
         uint32 const id = GetSpellInfo()->Id;
         if (id == SPELL_MASS)
             return caster->IsInCombat() ? SPELL_FAILED_AFFECTING_COMBAT : SPELL_CAST_OK;
+        // Battle Helping Hand: only in dungeons and raids (not the open world, battlegrounds or arenas)
+        if ((id == SPELL_SOULSTONE && settings.soulstoneInstancesOnly) || (id == SPELL_COMBAT && settings.combatInstancesOnly))
+            if (!caster->GetMap()->IsDungeon())
+            {
+                ChatHandler(caster->GetSession()).SendSysMessage(Say(caster, T_INSTANCES_ONLY,
+                    "Battle Helping Hand can only be used in dungeons and raids."));
+                return SPELL_FAILED_DONT_REPORT;
+            }
         if (Unit* target = GetExplTargetUnit())
         {
             if (!target->IsPlayer())

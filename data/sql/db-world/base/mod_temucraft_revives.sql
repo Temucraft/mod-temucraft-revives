@@ -22,4 +22,5 @@ INSERT INTO `module_string` (`module`, `id`, `string`) VALUES
 ('mod-temucraft-revives', 2, '|cff80c0ffBattle resurrection|r used by {}: {} left (next in {} min).'),
 ('mod-temucraft-revives', 3, 'Battle resurrection charges here: {} (next in {} min).'),
 ('mod-temucraft-revives', 4, 'Battle resurrection charges only count in dungeons and raids.'),
-('mod-temucraft-revives', 5, 'Not while in combat.');
+('mod-temucraft-revives', 5, 'Not while in combat.'),
+('mod-temucraft-revives', 6, 'Battle Helping Hand can only be used in dungeons and raids.');
